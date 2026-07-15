@@ -3,16 +3,23 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
-const PUBLIK = path.join(__dirname, "public");
+
+// cari index.html di beberapa kemungkinan lokasi
+const KANDIDAT = [
+  path.join(__dirname, "public", "index.html"),
+  path.join(__dirname, "index.html"),
+  path.join(__dirname, "petualangan-alex.html")
+];
+const INDEX = KANDIDAT.find(f => fs.existsSync(f));
 
 http.createServer((req, res) => {
-  let f = path.join(PUBLIK, req.url === "/" ? "index.html" : req.url);
-  if (!f.startsWith(PUBLIK)) { res.writeHead(403); return res.end(); }
-  fs.readFile(f, (err, data) => {
+  if (!INDEX) {
+    res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    return res.end("index.html tidak ditemukan di repo. Lokasi yang dicek:\n" + KANDIDAT.join("\n"));
+  }
+  fs.readFile(INDEX, (err, data) => {
     if (err) { res.writeHead(404); return res.end("404 - halaman tersesat di pantry"); }
-    const tipe = f.endsWith(".html") ? "text/html; charset=utf-8"
-               : f.endsWith(".png") ? "image/png" : "application/octet-stream";
-    res.writeHead(200, { "Content-Type": tipe });
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(data);
   });
-}).listen(PORT, () => console.log("Petualangan Alex jalan di port " + PORT));
+}).listen(PORT, () => console.log("Petualangan Alex jalan di port " + PORT + " | index: " + INDEX));
