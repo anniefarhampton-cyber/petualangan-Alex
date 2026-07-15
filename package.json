@@ -1,0 +1,8 @@
+{
+  "name": "petualangan-alex",
+  "version": "2.0.0",
+  "description": "Game platformer kantor 2 stage",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
